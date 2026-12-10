@@ -1,0 +1,59 @@
+@font-face {
+  font-family: "Press Serif";
+  src: url(press-serif.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.page-heading h1, .prose h2, .folio-figure figcaption {
+  font-family: "Press Serif", Georgia, serif;
+  letter-spacing: -.045em;
+}
+.story-picture { margin: 1.8rem 0 .2rem; }
+.story-picture img { width: 100%; height: clamp(13rem, 33vw, 25rem); display: block; object-fit: cover; }
+.story-picture figcaption, .lab-caption { font: 550 .77rem/1.5 Manrope,sans-serif; color: #5b554a; }
+.story-picture figcaption { padding: .55rem 0; border-bottom: 1px solid #aca594; }
+.prose { font-family: Georgia, "Times New Roman", serif; font-size: 1.14rem; line-height: 1.72; }
+.folio-figure {
+  margin: 1.7rem 0; padding: clamp(1rem, 3vw, 1.7rem);
+  border-block: 3px double #595446; background: #eee9db url(paper-grain.png);
+  background-blend-mode: multiply; color: #26251e; font: 500 .96rem/1.55 Manrope,sans-serif;
+}
+.folio-figure figcaption { font-size: clamp(1.6rem,4vw,2.3rem); font-weight: 650; line-height: 1.12; }
+.folio-figure p, .folio-figure .ledger, .leaf-matrix, .orbit-key, .sky, .lab-control { margin-top: .85rem; }
+.lab-control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .2rem .6rem; font-weight: 700; }
+.lab-control input { grid-column: 1 / -1; width: 100%; min-height: 2rem; accent-color: #8b362e; }
+.lab-control output, .ledger b, .orbit-key b { font-variant-numeric: tabular-nums; }
+.folio-figure button { padding: .55rem .8rem; border: 1px solid #645d4e; background: #faf7ee; color: #472c23; border-radius: 2px; font: 650 .84rem/1.4 Manrope,sans-serif; }
+.folio-figure button:hover, .folio-figure button[aria-pressed=true] { color: white; background: #793a2f; }
+.folio-figure [hidden] { display: none; }
+.ledger-row { display: grid; grid-template-columns: 6.4em 1fr 4.2em; align-items: center; gap: .5rem; margin: .6rem 0; font-size: .85rem; }
+.ledger-row b { text-align: right; }
+.ledger-track { height: .85rem; background: #ddd6c7; }
+.ledger-track i { display: block; height: 100%; background: #7f7968; transition: width .2s ease-out; }
+.ledger-row:last-child i { background: #884234; }
+.sky { height: 11rem; display: grid; place-items: center; background: radial-gradient(ellipse at center,#32372f,#18221f); overflow: hidden; }
+.orbit-ring { position: relative; width: 3.1rem; max-width: 9.8rem; aspect-ratio: 1; border: 1px dashed #b2b8a8; border-radius: 50%; }
+.star { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: .72rem; height: .72rem; border-radius: 50%; background: #f5dfa8; box-shadow: 0 0 .85rem #dfbe7399; }
+.planet { position: absolute; inset: 0; }
+.planet::before { content: ''; position: absolute; left: 50%; top: 0; width: .9rem; height: .9rem; transform: translate(-50%,-50%); border-radius: 50%; background: #efbb82; }
+.planet.second::before { background: #21332d; outline: 2px solid #b4ddcf; width: .48rem; height: .48rem; }
+.orbit-key { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; font-size: .86rem; }
+.orbit-key span { display: inline-flex; align-items: center; gap: .35rem; }
+.orbit-key span::before { content: ''; width: .65rem; height: .65rem; border-radius: 50%; background: #af652d; }
+.orbit-key span + span::before { background: #236258; }
+.sky ~ button { margin-top: .85rem; }
+.leaf-matrix { display: grid; grid-template-columns: repeat(11,1fr); gap: 3px; max-width: 18rem; margin-bottom: .8rem; }
+.leaf-matrix i { aspect-ratio: 2; background: #d4cebf; transition: background-color .3s; }
+.leaf-matrix i.marked { background: #b89062; }
+.leaf-matrix i.observed { background: #365749; }
+.case-file { border-top: 1px solid #a69c89; padding: .6rem 0; }
+.case-file:first-of-type { margin-top: .85rem; }
+.case-file summary { cursor: pointer; font-weight: 720; }
+.case-choices { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .6rem; }
+.case-evidence { padding: .7rem .85rem; background: #fcfaf2; border-left: 2px solid #77533f; }
+.case-evidence strong { display: block; }
+.case-evidence:not([hidden]) { animation: ink-in .28s ease-out; }
+@keyframes ink-in { from { opacity: .2; transform: translateY(.25rem); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .folio-figure *, .folio-figure *::before { transition: none; animation: none; }
+}
