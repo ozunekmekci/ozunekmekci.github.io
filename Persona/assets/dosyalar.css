@@ -53,6 +53,15 @@
 .case-evidence { padding: .7rem .85rem; background: #fcfaf2; border-left: 2px solid #77533f; }
 .case-evidence strong { display: block; }
 .case-evidence:not([hidden]) { animation: ink-in .28s ease-out; }
+.water-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+.water-ledger .ledger-row { grid-template-columns: 6.8em 1fr 5.2em; }
+.water-ledger .ledger-track i { min-width: 2px; }
+.water-ledger .ledger-row:nth-child(2) i { background: #365749; }
+.pet-ledger .ledger-row:nth-child(1) i { background: #365749; }
+.pet-ledger .ledger-row:nth-child(2) i { background: #7f7968; }
+.pet-ledger .ledger-row:nth-child(3) i { background: #884234; }
+.water-note, .water-daily { font-size: .88rem; }
+.water-daily { padding: .65rem .8rem; background: #fcfaf2; border-left: 2px solid #77533f; font-variant-numeric: tabular-nums; }
 @keyframes ink-in { from { opacity: .2; transform: translateY(.25rem); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .folio-figure *, .folio-figure *::before { transition: none; animation: none; }
