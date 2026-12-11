@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f8f6ef">
   <title>Omzumuzda bir yapay zeka taşısak ne değişir? · Persona</title>
   <link rel="icon" type="image/png" href="/Persona/assets/favicon.png">
-  <link rel="stylesheet" href="/Persona/assets/style.css?v=0f3019a661">
+  <link rel="stylesheet" href="/Persona/assets/style.css?v=cccdd08ee2">
   
-  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=50de062362">
+  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=cd2d1f605b">
   <script type="module" src="/Persona/assets/article.js?v=6786d55df4"></script>
-  <script type="module" src="/Persona/assets/dosyalar.js?v=0134a7ea80"></script>
+  <script type="module" src="/Persona/assets/dosyalar.js?v=e54cd88069"></script>
 </head>
 <body data-page="post">
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -45,26 +45,19 @@
 <h2 id="pil-defteri-ve-buharli-mutfak">Pil defteri ve buharlı mutfak</h2>
 <p>Pili günlerce, hatta aylarca giden, internetsiz ve hızlı bir pet fizik kurallarına ne kadar yakın? Meta Reality Labs araştırmacılarının Aralık 2025’te yayımladığı sistem modellemesi bu sınırı somut sayılarla gösteriyor. 50–60 gramlık bir akıllı gözlüğe yaklaşık 3 vatsaatlik pil sığıyor. Gözlüğün 15 saat boyunca çevreyi kesintisiz takip edebilmesi için kamera, mikrofon, bellek, işlemci ve radyonun tamamının ortalama 200 miliwatt’ın altında kalması gerekiyor.</p>
 <p>Bedeni olan bir pet’in burada ciddi bir şansı var. İnce bir gözlük çerçevesine sığmayan batarya, bilgisayar faresi boyutundaki bir gövdeye rahatça yerleşebilir. 3 vatsaat yerine 15–18 vatsaatlik bir pil taşımak enerji deposunu beş altı kat büyütür. Yine de kamerayı yirmi dört saat açık tutup görüntüyü buluta yollarsan o pil de yarım günde biter. Günlerce dayanması için cihazın büyük bölümünü uykuda tutmak gerekiyor. Düşük güçlü bir ivmeölçer ve mikrofon ortamı izler; ocak sesi, ani bir hareket ya da konuşma değiştiğinde içerideki küçük görsel model uyanır. Veri merkezlerinin su ve enerji hesabında gördüğümüz gibi, şirketler arasındaki maliyet rekabeti yazılım verimliliğini birkaç ayda bile belirgin biçimde aşağı çekebiliyor. Aynı yarış cihaz üstünde çalışan küçük modelleri de hızla hafifletiyor.</p>
-<figure class="folio-figure" data-lab="pet"><figcaption>Omuzdaki pet’in ayar defteri</figcaption>
-    <p>Pet’in nerede düşüneceğini, ne sıklıkla uyanacağını ve gövdesindeki pil boyutunu seç. Pil ömrü, güç çekişi ve mahremiyet dengesi birlikte değişiyor.</p>
-    <div class="water-controls" data-compute-group role="group" aria-label="İşlem ve bellek yeri" hidden>
-      <button type="button" data-compute="local" aria-pressed="true">Cihazda (internetsiz)</button>
-      <button type="button" data-compute="cloud" aria-pressed="false">Bulutta (internetli)</button>
-    </div>
-    <div class="water-controls" data-mode-group role="group" aria-label="Nöbet ve müdahale düzeyi" hidden>
-      <button type="button" data-mode="safety" aria-pressed="true">Yalnızca tehlike</button>
-      <button type="button" data-mode="coach" aria-pressed="false">Mutfak ve ütü koçu</button>
-      <button type="button" data-mode="memory" aria-pressed="false">7/24 sohbet hafızası</button>
-    </div>
-    <label class="lab-control" hidden>Gövde pili <output>15 Wh · fare boyutu</output><input type="range" min="3" max="20" step="1" value="15"></label>
-    <div class="ledger water-ledger pet-ledger">
-      <div class="ledger-row" data-metric="battery"><span>Pil ömrü</span><div class="ledger-track"><i style="width:78%"></i></div><b>7,8 gün</b></div>
-      <div class="ledger-row" data-metric="power"><span>Ortalama güç</span><div class="ledger-track"><i style="width:5.7%"></i></div><b>80 mW</b></div>
-      <div class="ledger-row" data-metric="noise"><span>Araya girme</span><div class="ledger-track"><i style="width:20%"></i></div><b>Düşük</b></div>
-    </div>
-    <p class="water-note pet-note" aria-live="polite">Kademeli nöbette düşük güçlü sensörler ortamı dinler, kamera yalnızca ocak ya da hareket değişiminde uyanır. Veri cihazda kalır; şirket sunucusu kapansa da çalışır.</p>
-    <p class="water-daily pet-privacy" aria-live="polite">Mahremiyet ve sahiplik: Hafıza yalnızca cihazda; arkadaşının sohbeti dış sunucuya çıkmıyor.</p>
-    <p class="lab-caption">Temsili güç ve sınır hesabı · 3 Wh pil ve 200 mW günlük güç sınırı Lee ve arkadaşlarının (2025) giyilebilir sistem modellemesine dayanır. Pil çubuğu 0–10 gün, güç çubuğu 0–1400 mW ölçeğindedir.</p></figure>
+<figure class="folio-figure" data-lab="pet"><figcaption>Omuzdaki pet’in pil defteri</figcaption>
+    <div class="lab-options" data-compute-group role="group" aria-label="İşlemin yapıldığı yer" hidden>
+  <button type="button" data-compute="local" aria-pressed="true">Cihazda</button><button type="button" data-compute="cloud" aria-pressed="false">Bulutta</button></div>
+    <div class="lab-options" data-mode-group role="group" aria-label="Kullanım biçimi" hidden>
+  <button type="button" data-mode="safety" aria-pressed="true">Yalnızca tehlike</button><button type="button" data-mode="coach" aria-pressed="false">Mutfak ve ütü koçu</button><button type="button" data-mode="memory" aria-pressed="false">7/24 sohbet hafızası</button></div>
+    <div class="lab-control" hidden>
+  <label for="charge">Pil kapasitesi</label><output for="charge">15 Wh</output>
+  <input id="charge" type="range" min="3" max="20" step="1" value="15"></div>
+    <div class="battery-panel"><div><span>Tek şarjla</span><b data-life>7,81 gün</b></div><div><span>Ortalama güç</span><b data-power>80 mW</b></div>
+      <div class="battery" aria-hidden="true"><i></i></div><small>24 saat sonunda kalan şarj</small><strong data-left>%87,2</strong></div>
+    <p class="lab-result pet-note" aria-live="polite">15 Wh pil, 80 mW sabit güçte 187,5 saat dayanır.</p>
+    <p class="pet-privacy">Bu örnekte kayıtlar cihazda kalır.</p>
+    <p class="lab-caption">Güçler örnek varsayımlar. Süre, kullanılabilir pil enerjisinin ortalama güce bölünmesiyle bulunuyor. Pil kayıpları hesaba katılmadı.</p></figure>
 <p>Donanım tarafı çözülse bile mutfak kolay bir ortam değil. Daha önce kontrollü çekilmiş yaprak fotoğraflarında yüzde 99’un üstünde isabet yakalayan bir modelin, başka bahçelerden gelen fotoğraflarda üçte bire düştüğünü görmüştük. Mutfak ve ütü masası da o bahçeye benziyor. Ego4D gibi üç bin saati aşan birinci şahıs gündelik yaşam arşivleri, bir modelin “çekmeceye ne koydum?” ya da “az önce tuz attım mı?” gibi sorularda ne kadar zorlandığını gösteriyor. Tencereden çıkan buhar kamerayı örtebilir, ben elimi uzattığımda pet açıyı kaçırabilir. Net göremediği bir anda tahmin yürütmek yerine susması benim için daha değerli. Emin olmadığı halde “Tuz atmadın” diye araya giren bir yardımcı, üçüncü akşam çekmeceye kaldırılır.</p>
 <h2 id="omuzdaki-gozun-mahremiyet-ve-dikkat-faturasi">Omuzdaki gözün mahremiyet ve dikkat faturası</h2>
 <p>Böyle bir pet benimle yaşamaya başladığında, pil kadar önemli iki mesele daha çıkıyor. Çiviyi makine dövmeye başladığında ustanın yanındaki çırağın hangi işle yetişeceğini sormuştuk. Omuzdaki pet’te bunun iki yüzü var. Jülyen doğramayı ya da ütüde kumaşı nasıl tutacağımı gösteren bir yardımcı, yanımda sabırlı bir usta gibi durup el becerimi hızlandırabilir. Öbür yandan her akşam tuzu, ocağı ve geçen hafta okuduğum yazıyı benim yerime hatırlıyorsa, kendi hafızam ve dikkatim de zamanla gevşeyebilir.</p>

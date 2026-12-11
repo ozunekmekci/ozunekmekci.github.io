@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f8f6ef">
   <title>Ne kadar güvendeyiz? · Persona</title>
   <link rel="icon" type="image/png" href="/Persona/assets/favicon.png">
-  <link rel="stylesheet" href="/Persona/assets/style.css?v=0f3019a661">
+  <link rel="stylesheet" href="/Persona/assets/style.css?v=cccdd08ee2">
   
-  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=50de062362">
+  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=cd2d1f605b">
   <script type="module" src="/Persona/assets/article.js?v=6786d55df4"></script>
-  <script type="module" src="/Persona/assets/dosyalar.js?v=0134a7ea80"></script>
+  <script type="module" src="/Persona/assets/dosyalar.js?v=e54cd88069"></script>
 </head>
 <body data-page="post">
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -49,16 +49,17 @@
 <p>Biyolojide karar biraz daha zor. Aynı araç, bir araştırmacının dağınık yayınları anlamasına da hassas bir konuda kapasite kazanmasına da yardım edebilir. 2026 Uluslararası AI Güvenliği Raporu’na göre bazı geliştiriciler, yayın öncesi değerlendirmelerinde araçlarının riskli işleri kayda değer biçimde kolaylaştırabileceği ihtimalini dışlayamadı ve ek korumalar uyguladı. Bu testler riskin henüz elenemediğini gösteriyor. Sahada zarar yaşandığını söylemek için ayrı kanıt gerekiyor.</p>
 <p>Böyle bir araca kimin erişeceğine karar veren kurulda olsam, bağımsız inceleme sürerken hangi yararlı işlerin devam edebileceğini sorardım. Bütün başvuruları bekletirsek küçük bir araştırma ekibi işe ne zaman başlayacağını bilmeden kalabilir. Erişimi kademeli açarsak yeniden değerlendirme tarihini baştan yazabilir, o tarihte hem bildirilen sorunları hem de bekleyen meşru projeleri sayabiliriz.</p>
 <figure class="folio-figure" data-lab="case"><figcaption>Karar defteri</figcaption>
-    <p>Bir dosya seç. O anda ne yapacağını işaretleyip eldeki kanıta bak.</p>
-    <details class="case-file"><summary>Seçim</summary><p>Seçim sabahı ünlü bir siyasetçinin sesiyle kaydedilmiş bir mesaj geldi. Sandığın açılmasına bir saat var.</p>
-      <div class="case-choices" hidden><button type="button" aria-pressed="false">Resmi seçim bilgisini yayımla</button><button type="button" aria-pressed="false">Kaydı doğrulayana kadar bekle</button></div>
-      <p class="case-evidence" aria-live="polite"><strong>Kayıtta ne var?</strong> FCC arama kampanyasını belgeledi. Karar, kaç seçmenin bu yüzden evde kaldığını ölçmüyor.</p></details><details class="case-file"><summary>Kurum hesabı</summary><p>Tanıdık bir kurum hesabı acil erişim istiyor. Ekip, işin bu sabah bitmesi gerektiğini söylüyor.</p>
-      <div class="case-choices" hidden><button type="button" aria-pressed="false">Bilinen numaradan geri ara</button><button type="button" aria-pressed="false">Önce talebin kurum kaydını iste</button></div>
-      <p class="case-evidence" aria-live="polite"><strong>Kayıtta ne var?</strong> Google bazı grupların yapay zeka araçlarını kullandığını gözlemledi. Bu bulgu elindeki mesajın kime ait olduğunu göstermez.</p></details><details class="case-file"><summary>Araç testi</summary><p>Bir yol testini onaylayacaksın. Belgede sürücünün gerektiğinde kontrolü alacağı yazıyor.</p>
-      <div class="case-choices" hidden><button type="button" aria-pressed="false">Müdahale denemesinin kaydını iste</button><button type="button" aria-pressed="false">Kapalı alanda yeni deneme iste</button></div>
-      <p class="case-evidence" aria-live="polite"><strong>Kayıtta ne var?</strong> Tempe soruşturması operatörün dikkatinin yanı sıra risk değerlendirmesi ve gözetimde eksiklikler buldu.</p></details><details class="case-file"><summary>Biyoloji</summary><p>Bir araştırma aracı için erişim başvuruları geldi. Ön değerlendirmede belirsizlik var.</p>
-      <div class="case-choices" hidden><button type="button" aria-pressed="false">Sınırlı erişimle yeniden değerlendir</button><button type="button" aria-pressed="false">Bağımsız incelemeyi bekle</button></div>
-      <p class="case-evidence" aria-live="polite"><strong>Kayıtta ne var?</strong> 2026 uluslararası raporu bazı geliştiricilerin test sonrası ek koruma uyguladığını aktarıyor. Test sonuçları sahadaki olay sıklığını vermiyor.</p></details>
+    <p>Her dosyada bir karar ver. Seçimin neyi açıklığa kavuşturduğunu kayıtlardaki bulguyla karşılaştır.</p>
+    <div class="case-progress" hidden><span></span><progress max="4" value="0" aria-label="Karar verilen dosyalar"></progress></div>
+    <details class="case-file" open><summary>Seçim</summary><p>Seçim sabahı ünlü bir siyasetçinin sesiyle kaydedilmiş bir mesaj geldi. Sandığın açılmasına bir saat var.</p>
+      <div class="case-choices" hidden><button type="button" data-feedback="Resmî bilgiyi hızla ulaştırırsın. Ses kaydının kaynağı hâlâ belirsiz." aria-pressed="false">Resmî seçim bilgisini yayımla</button><button type="button" data-feedback="Kaydın doğruluğunu araştırırken resmi bilgiyi bekleyenlerin zamanı azalıyor." aria-pressed="false">Kaydı doğrulayana kadar bekle</button></div>
+      <div class="case-evidence" aria-live="polite"><p data-choice hidden></p><p><strong>Kayıtta ne var?</strong> FCC arama kampanyasını belgeledi. Karar, kaç seçmenin bu yüzden evde kaldığını ölçmüyor.</p></div></details><details class="case-file"><summary>Kurum hesabı</summary><p>Tanıdık bir kurum hesabı acil erişim istiyor. Ekip, işin bu sabah bitmesi gerektiğini söylüyor.</p>
+      <div class="case-choices" hidden><button type="button" data-feedback="Tanıdığın kanaldan isteği kimin gönderdiğini sorabilirsin. Yetkinin kapsamı hâlâ açık." aria-pressed="false">Bilinen numaradan geri ara</button><button type="button" data-feedback="Talebin kapsamını görürsün. Mesajı gönderen kişinin kimliğini ayrıca doğrulaman gerekir." aria-pressed="false">Önce talebin kurum kaydını iste</button></div>
+      <div class="case-evidence" aria-live="polite"><p data-choice hidden></p><p><strong>Kayıtta ne var?</strong> Google bazı grupların yapay zeka araçlarını kullandığını gözlemledi. Bu bulgu elindeki mesajın kime ait olduğunu göstermez.</p></div></details><details class="case-file"><summary>Araç testi</summary><p>Bir yol testini onaylayacaksın. Belgede sürücünün gerektiğinde kontrolü alacağı yazıyor.</p>
+      <div class="case-choices" hidden><button type="button" data-feedback="Geçmiş denemeyi inceleyebilirsin. Yeni koşullarda ne olacağı hâlâ belirsiz." aria-pressed="false">Müdahale denemesinin kaydını iste</button><button type="button" data-feedback="Müdahaleyi yeniden gözlemleyebilirsin. Kapalı alan her yol koşulunu yansıtmaz." aria-pressed="false">Kapalı alanda yeni deneme iste</button></div>
+      <div class="case-evidence" aria-live="polite"><p data-choice hidden></p><p><strong>Kayıtta ne var?</strong> Tempe soruşturması operatörün dikkatinin yanı sıra risk değerlendirmesi ve gözetimde eksiklikler buldu.</p></div></details><details class="case-file"><summary>Biyoloji</summary><p>Bir araştırma aracı için erişim başvuruları geldi. Ön değerlendirmede belirsizlik var.</p>
+      <div class="case-choices" hidden><button type="button" data-feedback="Başvurunun bir kısmı ilerler. Belirsizliğin hangi koşulda giderildiğini kayda geçirmek gerekir." aria-pressed="false">Sınırlı erişimle yeniden değerlendir</button><button type="button" data-feedback="İkinci bir görüş alırsın. İnceleme bitene kadar başvurular bekler." aria-pressed="false">Bağımsız incelemeyi bekle</button></div>
+      <div class="case-evidence" aria-live="polite"><p data-choice hidden></p><p><strong>Kayıtta ne var?</strong> 2026 uluslararası raporu bazı geliştiricilerin test sonrası ek koruma uyguladığını aktarıyor. Test sonuçları sahadaki olay sıklığını vermiyor.</p></div></details>
     <p class="lab-caption">Kararlar temsili, bulgular yazının sonundaki kurum kayıtlarından.</p></figure>
 <p>Dört dosyada en çok güvendiğim cevaplar farklı çıktı. Seçimde resmi bilgiyi hemen verebilirim. Araç testinde bir kayıt eksikse beklemeyi tercih ederim. Kararımı gözden geçirebilmek için o sabah elimde hangi bilgi olduğunu yazmam gerekir. Bir kurum bana “sistemi gerektiğinde durdururuz” dediğinde de bunu yapabilecek kişinin en son ne zaman denediğini ve o denemede ne olduğunu soracağım.</p>
 <h2 id="kaynaklar">Kaynaklar</h2>

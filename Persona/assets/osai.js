@@ -1,3 +1,5 @@
+import { growth, obscuredLight } from './lab-models.js';
+import { playback, reveal } from './lab-motion.js';
 import { canvasSurface, line, dot } from './canvas.js';
 
 const article = document.querySelector('.osai-article');
@@ -8,40 +10,46 @@ const show = (id, value) => { element(id).textContent = value; };
 const bar = (id, percent) => { element(id).style.width = percent + '%'; };
 
 function bind(ids, update) {
-  for (const id of ids) element(id).addEventListener('input', update);
-  update();
+  const refresh = () => {
+    update();
+    for (const id of ids) {
+      const input = element(id);
+      input.setAttribute('aria-valuetext', input.closest('.control').querySelector('output').textContent);
+    }
+  };
+  for (const id of ids) element(id).addEventListener('input', refresh);
+  refresh();
 }
 
 function drawGrowth(doubling, exponent) {
   const svg = element('growthGraph');
-  const left = 42;
-  const right = 518;
+  svg.removeAttribute('hidden');
+  const width = Math.max(240, svg.clientWidth || 530);
+  svg.setAttribute('viewBox', `0 0 ${width} 240`);
+  const left = 37;
+  const right = width - 23;
   const top = 12;
   const bottom = 209;
   const max = Math.max(5, Math.ceil((20 / doubling) ** exponent));
   const x = year => left + (right - left) * year / 20;
   const y = value => bottom - (bottom - top) * value / max;
-  const curves = [
-    year => Math.log2(1 + year / doubling),
-    year => year / doubling,
-    year => (year / doubling) ** exponent,
-  ];
+  const points = Array.from({ length: 101 }, (_, i) => growth(i / 5, doubling, exponent));
   let markup = '';
   for (let step = 0; step <= 5; step++) {
     const value = step * max / 5;
     const row = y(value);
     markup += `<line class="chart-grid" x1="${left}" x2="${right}" y1="${row}" y2="${row}"/>`;
-    markup += `<text x="${left - 7}" y="${row + 4}" font-size="10" text-anchor="end">${format(value)}</text>`;
+    markup += `<text x="${left - 7}" y="${row + 4}" font-size="12" text-anchor="end">${format(value)}</text>`;
   }
   for (let year = 0; year <= 20; year += 5) {
-    markup += `<text x="${x(year)}" y="232" font-size="10" text-anchor="middle">${year} yıl</text>`;
+    markup += `<text x="${x(year)}" y="232" font-size="12" text-anchor="middle">${year} yıl</text>`;
   }
-  for (const [index, curve] of curves.entries()) {
-    const path = Array.from({ length: 101 }, (_, step) => {
-      const year = step / 5;
-      return `${step ? 'L' : 'M'}${x(year).toFixed(1)} ${y(curve(year)).toFixed(1)}`;
-    });
-    markup += `<path class="series-${index + 1}" d="${path.join(' ')}" fill="none" stroke-width="2.6"/>`;
+  for (let i = 0; i < 3; i++) {
+    const path = points.map((point, step) =>
+      `${step ? 'L' : 'M'}${x(step / 5).toFixed(1)} ${y(point[i]).toFixed(1)}`);
+    const dash = i === 2 && exponent === 1 ? 'stroke-dasharray="5 6"' : '';
+    markup += `<path class="series-${i + 1}" d="${path.join(' ')}" ${dash} fill="none" stroke-width="2.6"/>
+      <circle class="series-${i + 1}" cx="${right}" cy="${y(points.at(-1)[i])}" r="4"/>`;
   }
   svg.innerHTML = markup;
 }
@@ -54,9 +62,10 @@ bind(['life'], () => {
 
 bind(['addHealthy'], () => {
   const years = number('addHealthy');
-  show('addHealthyLabel', years + ' yıl');
+  show('addHealthyLabel', format(years) + ' yıl');
   show('haleNew', format(62.8 + years) + ' yıl');
-  bar('healthyBar', Math.min(62.8 + years, 100));
+  bar('healthyBar', 100 * (62.8 + years) / 73.3);
+  show('healthGap', `Toplam ömürle aradaki fark ${format(10.5 - years)} yıl.`);
 });
 
 bind(['double', 'pow'], () => {
@@ -64,10 +73,17 @@ bind(['double', 'pow'], () => {
   const exponent = number('pow');
   show('doubleLabel', doubling + ' yıl');
   show('pLabel', format(exponent));
-  show('expOut', format(2 ** (20 / doubling)) + '×');
-  show('superOut', format(2 ** ((20 / doubling) ** exponent)) + '×');
+  const indices = growth(20, doubling, exponent);
+  ['linearOut', 'expOut', 'superOut'].forEach((id, i) => {
+    const value = 2 ** indices[i];
+    const label = value >= 1e6
+      ? value.toLocaleString('tr-TR', { notation: 'scientific', maximumFractionDigits: 2 })
+      : format(value, 2);
+    show(id, label + '×');
+  });
   drawGrowth(doubling, exponent);
 });
+new ResizeObserver(() => drawGrowth(number('double'), number('pow'))).observe(element('growthGraph'));
 
 bind(['matrix'], () => {
   const steps = number('matrix');
@@ -98,7 +114,11 @@ bind(['demand', 'save'], () => {
   show('demandLabel', format(demand) + '×');
   show('saveLabel', '%' + savings);
   show('energyOut', format(energy, 0) + ' TWh');
-  bar('energyBar', Math.min(energy / 2000 * 100, 100));
+  bar('energyBar', energy / 2000 * 100);
+  const delta = (energy / 485 - 1) * 100;
+  const change = Math.abs(delta) < .001 ? '2025 tüketimiyle aynı düzeyde' :
+    `2025 tüketiminin %${format(Math.abs(delta))} ${delta > 0 ? 'üstünde' : 'altında'}`;
+  show('energyDelta', change + '. İşaret 485 TWh düzeyini gösterir.');
 });
 
 const chipStages = [
@@ -112,6 +132,20 @@ const chipStages = [
 
 const chipScene = article.querySelector('[data-chip-scene]');
 const chipLayers = [...chipScene.querySelectorAll('.chip-layer')];
+// Each plane carries a different trace pattern. The selected plane stays
+// visible from directly above, even when lower layers are selected.
+chipLayers.forEach((layer, level) => {
+  const paths = Array.from({ length: 8 }, (_, i) => {
+    const x = 10 + 11 * i;
+    const y = 8 + (i * 7 + level * 3) % 11;
+    const end = 32 + i * 5;
+    return `<path d="M${x} 0 V${y} L${end} 26 V32"/><circle cx="${end}" cy="32" r="1.3"/>`;
+  }).join('');
+  layer.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width=".75">
+    ${[0,90,180,270].map(angle => `<g transform="rotate(${angle} 50 50)">${paths}</g>`).join('')}
+    <rect x="35" y="35" width="30" height="30" rx="2"/>
+    <text x="50" y="55" text-anchor="middle" stroke="none" fill="currentColor" font-size="14">0${level + 1}</text></svg>`;
+});
 const chipView = article.querySelector('[data-chip-view]');
 chipView.hidden = false;
 chipView.addEventListener('click', () => {
@@ -142,6 +176,7 @@ bind(['mpwCost', 'mpwCount', 'mpwExtra'], () => {
   show('mpwSolo', format(solo, 0) + ' $');
   show('mpwShare', format(shared, 0) + ' $');
   bar('mpwBar', shared / solo * 100);
+  show('mpwSaving', `Tasarım başına tasarruf ${format(solo - shared, 0)} USD.`);
 });
 
 const capacityLabels = { hypotheses: 'Hipotez üretimi', lab: 'Deney kapasitesi', verify: 'Doğrulama' };
@@ -149,7 +184,7 @@ const capacityRows = [...element('scienceThroughput').children];
 bind(Object.keys(capacityLabels), () => {
   const values = capacityRows.map(row => number(row.dataset.stage));
   const throughput = Math.min(...values);
-  const max = Math.max(...values);
+  const max = Number(element('hypotheses').max);
   const bottlenecks = [];
   for (const [index, row] of capacityRows.entries()) {
     const stage = row.dataset.stage;
@@ -177,55 +212,54 @@ bind(['teams', 'teamHours', 'infrastructure', 'reclaim'], () => {
   show('savedHours', format(saved, 0));
   show('savedYears', format(saved / 2000));
   bar('savedBar', infrastructure * reclaim / 100);
+  show('savedShare', `Toplam çalışma süresinin %${format(infrastructure * reclaim / 100, 2)} kadarı geri kazanılıyor.`);
 });
 
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      entry.target.classList.add('osai-entered');
+      reveal([...entry.target.querySelectorAll('.osai-bars > div, .statrow > div, .chip-layer svg, .graph path')]);
       observer.unobserve(entry.target);
     }
-  }, { threshold: .18 });
-  for (const figure of article.querySelectorAll('.osai-visual')) observer.observe(figure);
+  }, { threshold: .1 });
+  for (const widget of article.querySelectorAll('.osai-widget, .osai-energy')) observer.observe(widget);
 }
 
 const transitCanvas = element('transitScene');
 const transitSlider = element('transitTime');
 const transitButton = element('transitPlay');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const transitSurface = canvasSurface(transitCanvas);
-const planetRatio = .22;
-const duration = 4800;
-let transitFrame = 0;
-let transitElapsed = 0;
+const planetSize = element('planetSize');
+let transitTime = 0;
+let planetRatio;
+let samples;
 
-function obscuredLight(time) {
-  const distance = Math.abs(time - .5) / .15;
-  const radiusSquared = planetRatio ** 2;
-  if (distance >= 1 + planetRatio) return 0;
-  if (distance <= 1 - planetRatio) return radiusSquared;
-  const starAngle = Math.acos((distance ** 2 + 1 - radiusSquared) / (2 * distance));
-  const planetAngle = Math.acos((distance ** 2 + radiusSquared - 1) / (2 * distance * planetRatio));
-  const triangle = distance * Math.sin(starAngle);
-  return (starAngle + radiusSquared * planetAngle - triangle) / Math.PI;
+function describeTransit() {
+  const decrease = obscuredLight(transitTime, planetRatio) * 100;
+  const message = decrease < .005
+    ? 'Görünen ışık başlangıç düzeyinde.'
+    : `Görünen ışık %${format(decrease, 2)} azaldı.`;
+  show('transitStatus', `Geçişin %${format(transitTime * 100, 0)} kadarı tamamlandı. ${message}`);
+  transitSlider.setAttribute('aria-valuetext', `%${format(transitTime * 100)} · ${message}`);
 }
 
 function drawTransit() {
   const surface = transitSurface();
   if (!surface) return;
   const { context, width, height } = surface;
-  const time = number('transitTime') / 100;
-  const left = 32;
-  const right = width - 25;
+  const time = transitTime;
+  const left = 35;
+  const right = width - 35;
   const centerX = (left + right) / 2;
   const centerY = height * .335;
   const radius = (right - left) * .15;
-  const skyRadius = radius * .22;
+  const skyRadius = radius * planetRatio;
   const gridTop = height * .68;
   const gridBottom = height - 24;
   const x = value => left + value * (right - left);
-  const y = value => gridTop + obscuredLight(value) / planetRatio ** 2 * (gridBottom - gridTop - 7);
+  const y = loss => gridTop + loss / .09 * (gridBottom - gridTop);
+  const currentY = y(obscuredLight(time, planetRatio));
 
   for (let index = 0; index < 28; index++) {
     const starX = ((index * 149 + 39) % 311) / 311 * width;
@@ -249,77 +283,44 @@ function drawTransit() {
   dot(context, x(time), centerY, skyRadius + .9, '#d0cbbc');
   dot(context, x(time), centerY, skyRadius, '#1d2925');
 
-  const samples = Array.from({ length: 101 }, (_, index) => index / 100);
+
   line(context, [[left, gridTop], [left, gridBottom], [right, gridBottom]], '#8b9e958c');
-  line(context, samples.map(value => [x(value), y(value)]), '#edbd86', 2);
+  line(context, samples.map((loss, i) => [x(i / 300), y(loss)]), '#edbd86', 2);
   line(context, [[x(time), gridTop], [x(time), gridBottom]], '#d6e5dc5c');
-  dot(context, x(time), y(time), 3.5, '#fff2c9');
+  dot(context, x(time), currentY, 3.5, '#fff2c9');
 
   context.fillStyle = '#d8dfd5';
   context.font = '12px Manrope, sans-serif';
-  context.fillText('Göreli ışık', left, gridTop - 9);
+  context.fillText('Göreli ışık', left, gridTop - 12);
+  context.font = '10px Manrope, sans-serif';
+  context.fillText('%100', 3, gridTop + 4);
+  context.fillText('%91', 3, gridBottom + 3);
   context.textAlign = 'right';
   context.fillText('Zaman', right, height - 7);
   context.textAlign = 'left';
 }
 
-function describeTransit() {
-  const time = number('transitTime') / 100;
-  const decrease = obscuredLight(time) * 100;
-  const message = decrease < .01
-    ? 'Gezegen yıldızın önünde değil. Işık başlangıç düzeyinde.'
-    : 'Gezegen yıldızın önünde. Bu modelde görünen ışık %' + format(decrease, 2) + ' azalıyor.';
-  show('transitStatus', message);
-  transitSlider.setAttribute('aria-valuetext', '%' + number('transitTime') + ' · ' + message);
-}
-
-function pauseTransit(label) {
-  cancelAnimationFrame(transitFrame);
-  transitFrame = 0;
-  transitButton.textContent = label;
-  describeTransit();
-}
-
 if (transitCanvas.getContext('2d')) {
   transitCanvas.hidden = false;
-  transitButton.hidden = false;
   transitSlider.closest('.transit-scrub').hidden = false;
-  new ResizeObserver(drawTransit).observe(transitCanvas);
-  transitSlider.addEventListener('input', () => {
-    transitElapsed = duration * number('transitTime') / 100;
-    pauseTransit('Geçişi oynat');
+  planetSize.closest('.transit-scrub').hidden = false;
+  function resizePlanet() {
+    planetRatio = planetSize.valueAsNumber / 100;
+    samples = Array.from({ length: 301 }, (_, i) => obscuredLight(i / 300, planetRatio));
+    const label = `Yıldıza oranı %${planetSize.value}`;
+    show('planetSizeLabel', label);
+    planetSize.setAttribute('aria-valuetext', label);
     drawTransit();
-  });
-
-  transitButton.addEventListener('click', () => {
-    if (transitFrame) {
-      pauseTransit('Geçişi sürdür');
-      return;
-    }
-    if (motionPreference.matches) {
-      transitSlider.value = 50;
-      drawTransit();
-      describeTransit();
-      return;
-    }
-    if (transitElapsed >= duration) transitElapsed = 0;
-    const initialElapsed = transitElapsed;
-    let start;
-    const update = now => {
-      start ??= now;
-      transitElapsed = Math.min(duration, initialElapsed + now - start);
-      transitSlider.value = Math.round(100 * transitElapsed / duration);
-      drawTransit();
-      if (transitElapsed === duration) pauseTransit('Yeniden oynat');
-      else transitFrame = requestAnimationFrame(update);
-    };
-    transitButton.textContent = 'Duraklat';
-    transitFrame = requestAnimationFrame(update);
-  });
-  motionPreference.addEventListener('change', () => {
-    if (motionPreference.matches && transitFrame) pauseTransit('Geçişi oynat');
-  });
-  describeTransit();
+    describeTransit();
+  }
+  planetSize.addEventListener('input', resizePlanet);
+  resizePlanet();
+  new ResizeObserver(drawTransit).observe(transitCanvas);
+  playback(transitButton, transitSlider, time => {
+    transitTime = time;
+    drawTransit();
+    describeTransit();
+  }, () => 6000);
 }
 
 function revealLinkedModel() {

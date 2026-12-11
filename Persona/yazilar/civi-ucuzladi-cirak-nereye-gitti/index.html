@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#f8f6ef">
   <title>Yapay zeka ilk işe girmeyi zorlaştırıyor mu? · Persona</title>
   <link rel="icon" type="image/png" href="/Persona/assets/favicon.png">
-  <link rel="stylesheet" href="/Persona/assets/style.css?v=0f3019a661">
+  <link rel="stylesheet" href="/Persona/assets/style.css?v=cccdd08ee2">
   
-  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=50de062362">
+  <link rel="stylesheet" href="/Persona/assets/dosyalar.css?v=cd2d1f605b">
   <script type="module" src="/Persona/assets/article.js?v=6786d55df4"></script>
-  <script type="module" src="/Persona/assets/dosyalar.js?v=0134a7ea80"></script>
+  <script type="module" src="/Persona/assets/dosyalar.js?v=e54cd88069"></script>
 </head>
 <body data-page="post">
   <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -41,10 +41,14 @@
 <h2 id="siparis-defterini-sen-tut">Sipariş defterini sen tut</h2>
 <p>Küçük bir atölye düşün. Ustanın yüz çivi çıkarması on saat sürsün. Yeni makineyle bu iş beş saate iniyor. Müşteri yine yüz çivi istiyorsa beş saatlik iş var. İki yüz isterse akşama kadar çalışmak gerekiyor. Makine her iki durumda da aynı hızda. Ertesi sabah atölyenin kapısını kaç kişinin açacağı biraz da sokağın karşısındaki inşaatın kaç çivi alacağına bağlı.</p>
 <figure class="folio-figure" data-lab="shop"><figcaption>Sipariş defteri</figcaption>
-    <p>Eskiden 100 çivi için 10 saat gerekiyordu. Makine aynı siparişi 5 saatte çıkarıyor.</p>
-    <label class="lab-control" hidden>Yeni sipariş <output>100 çivi</output><input type="range" min="0" max="300" step="10" value="100"></label>
-    <div class="ledger"><div class="ledger-row"><span>Eski sipariş</span><div class="ledger-track"><i style="width:66.67%"></i></div><b>10 saat</b></div><div class="ledger-row"><span>Makineyle</span><div class="ledger-track"><i style="width:33.33%"></i></div><b>5 saat</b></div></div>
-    <p class="lab-caption">Temsili atölye hesabı · Çubukların üst sınırı 15 saat.</p></figure>
+    <p>Usta 100 çiviyi 10 saatte yapıyordu. Makineyle saatte 20 çivi üretiyor. Eski çalışma süresine kaç çivide döner?</p>
+    <div class="lab-control" hidden>
+  <label for="order">Yeni sipariş</label><output for="order">100 çivi</output>
+  <input id="order" type="range" min="0" max="300" step="10" value="100"></div>
+    <div class="nail-rack" aria-hidden="true"><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class="ink"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div>
+    <div class="ledger"><div class="ledger-row"><span>Eski 100 çivi</span><div class="ledger-track"><i style="width:66.67%"></i></div><b>10 saat</b></div><div class="ledger-row"><span>Makineyle</span><div class="ledger-track"><i style="width:33.33%"></i></div><b>5 saat</b></div></div>
+    <p class="lab-result" aria-live="polite">Eski siparişe göre 5 saat daha az iş var.</p>
+    <p class="lab-caption">Her simge 10 çivi. Çubuklar 0–15 saat aralığını gösteriyor.</p></figure>
 <p>Bu hesapta her çivi aynı, siparişlerin hepsi satılıyor. Gerçekte makinenin taksidi ödenecek, sipariş gününde yetişecek. Usta bir de bakıma vakit ayıracak. Toplam çalışma süresini bulmak için iki şeyi bilmemiz gerekiyor. Bir çivi kaç dakikada çıkıyor? Kaç tane sipariş var?</p>
 <p>Kapitalizmin bir faydasını bu atölyede görmek mümkün. Atölye kazancının bir kısmını makineye yatırırsa aynı emekle daha çok çivi çıkarabilir. Serbest piyasada birkaç atölye aynı sipariş için yarıştığında maliyetini düşüren atölye müşteriye daha düşük fiyat verebilir. Müşteri de o parayla daha çok çivi alabilir ya da artan parayı başka bir işine ayırabilir. Ustanın yeni düzende nasıl geçineceği sorusu yine ortada duruyor.</p>
 <h2 id="matbaasi-olan-sehirde-bir-mustensih">Matbaası olan şehirde bir müstensih</h2>

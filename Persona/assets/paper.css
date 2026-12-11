@@ -208,16 +208,58 @@ body[data-page="home"] {
   .inside-aside img { max-height: 10rem; object-fit: cover; }
 }
 
-/* The spine stays on the desk while the outer edge rises towards the reader. */
-.paper-stage[data-turning] { perspective-origin: right 35%; clip-path: inset(-4% -6% -5% -6%); }
-.paper-stage[data-turning="forward"] #gazete { visibility: hidden; }
-.turn-under,.turning-leaf { position: absolute; inset: 0 0 auto; width: 100%; }
-.turn-under { min-height: 100%; }
-.turning-leaf { transform-origin: left center; transform-style: preserve-3d; pointer-events: none; }
-.turn-face { backface-visibility: hidden; box-shadow: 5px 5px 12px #27241a45; }
-.turning-leaf::before,.turning-leaf::after { content: ""; position: absolute; inset: 0; backface-visibility: hidden; }
-.turning-leaf::before { transform: rotateY(180deg); background: linear-gradient(90deg,#80766045,transparent 25%,#fff3 70%),url(paper-grain.png),var(--sheet); background-blend-mode: multiply; }
-.turning-leaf::after { transform: translateZ(.2px); pointer-events: none; background: linear-gradient(90deg,#3f321a3a,transparent 15%,#fff6 56%,#473d2938); opacity: var(--leaf-shade,0); }
+/* The crease is the moving axis of the clipped bands of newsprint. */
+.paper-stage[data-turning] { overflow: clip; overflow-clip-margin: var(--desk-margin); }
+.paper-stage[data-turning] .paper-plane { transform-style: flat; }
+.turn-under, .turning-leaf, .turn-band, .turn-strip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.turn-window {
+  position: absolute;
+  inset: -2rem calc(-1 * var(--desk-margin));
+  overflow: hidden;
+  pointer-events: none;
+}
+.turning-leaf { inset: 2rem var(--desk-margin); }
+.turn-under { overflow: hidden; background: var(--sheet); }
+.turn-under .newsprint, .turn-strip { will-change: transform; }
+.turn-band {
+  inset: calc(-1 * var(--span)) auto auto 0;
+  width: var(--span);
+  height: calc(2 * var(--span));
+  overflow: hidden;
+}
+.turn-strip {
+  width: var(--width);
+  height: var(--height);
+  overflow: hidden;
+  background: url(paper-grain.png) #eee9db;
+  background-blend-mode: multiply;
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 1px #61523d42;
+}
+.turn-band:last-child .turn-strip { box-shadow: 0 2px 4px #20190f4d, 0 9px 32px #251b0f61; }
+.turn-strip .newsprint { opacity: .17; }
+.turn-under::after, .turn-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: calc(2 * var(--span));
+  transform-origin: 0 0;
+  transform: var(--light);
+  will-change: transform;
+}
+.turn-under::after {
+  width: 145px;
+  background: linear-gradient(to right, #30261766, #46392330 24%, #5346330a 68%, transparent);
+}
+.turn-strip::after {
+  width: 500px;
+  background: linear-gradient(to right, #46382691, #69533845 9%, #fffef647 24%, #fffefa80 34%, #fffefa00 62%, #5d4a3300);
+}
 
 /* Keep the grip outside the columns so readers can still select the text. */
 .paper-edge {
@@ -233,14 +275,15 @@ body[data-page="home"] {
   content: "";
   position: absolute;
   right: 0;
-  width: 19px;
-  height: 19px;
-  background: linear-gradient(45deg, transparent 44%, #827765 50%, #d7d0bf 54%, #f1ecdf 80%, #e2ddcd);
+  width: 22px;
+  height: 22px;
+  background: linear-gradient(45deg, transparent 34%, #594c3926 44%, #61564685 49%, #fffdf4 50%, #e8e2d2 62%, #aba08b 74%, #f2edde 75%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 67% 100%, 0 33%);
   transition: width .18s, height .18s;
 }
 .paper-edge::before { top: 0; }
 .paper-edge::after { bottom: 0; transform: scaleY(-1); }
-.paper-edge:hover::before,.paper-edge:hover::after { width: 28px; height: 28px; }
+.paper-edge:hover::before,.paper-edge:hover::after { width: 34px; height: 34px; }
 .paper-stage[data-folio="2"] .paper-edge { right: auto; left: 0; transform: scaleX(-1); }
 .folio-link { cursor: grab; user-select: none; touch-action: pan-y; }
 .paper-stage:is([data-turning],[data-folding]) .paper-edge { visibility: hidden; }
@@ -249,5 +292,5 @@ body[data-page="home"] {
   .paper-edge::before,.paper-edge::after { transition: none; }
 }
 @media print {
-  .paper-edge { display: none; }
+  .paper-edge, .turning-leaf, .turn-under { display: none; }
 }
