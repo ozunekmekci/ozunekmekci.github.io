@@ -32,9 +32,13 @@ body[data-page="home"] {
 .desk-bar :is(a,button):hover { color: var(--red-ink); }
 .paper-icon { display: inline-block; position: relative; width: 1.25rem; height: .95rem; border: 1.5px solid; border-radius: 1px; box-shadow: -2px 2px 0 -1px #dedbd2, -3px 3px 0 -1px var(--print); }
 .paper-icon::before { content: ""; position: absolute; inset: 2px; border-top: 2px solid; border-bottom: 1px solid; }
-.press-desk { width: var(--desk-width); margin: 0 auto; padding-bottom: 4rem; }
-.paper-stage { perspective: 2600px; perspective-origin: 50% 35%; position: relative; }
-.paper-plane { position: relative; transform-style: preserve-3d; transform: rotate(-.36deg); }
+.press-desk {
+  padding-inline: calc((100% - var(--desk-width)) / 2);
+  padding-bottom: 4rem;
+  overflow-x: clip;
+}
+.paper-stage { perspective: 2600px; perspective-origin: 50% 50%; position: relative; }
+.paper-plane { --rest: -.36deg; position: relative; transform-style: preserve-3d; transform-origin: 50% 0; transform: rotate(var(--rest)); }
 .under-sheet, .newsprint, .leaf-cover {
   background-color: var(--sheet);
   background-image: url(paper-grain.png);
@@ -110,18 +114,50 @@ body[data-page="home"] {
 .press-archive { margin-top: 3rem; }
 .press-archive h2 { font-family: var(--display); }
 .empty-issue { padding: 2rem 0; }
-/* The lower half hinges along the centre crease. Both faces stay on the same sheet. */
-.paper-stage[data-folding] .newsprint:not(.print-copy),
+/* The horizontal fold shares one perspective and one shadow across both faces. */
+.paper-stage[data-folding] #gazete,
 .paper-stage[data-folding] .under-sheet { clip-path: inset(-1% -2% 50% -2%); }
-.paper-leaf { position: absolute; inset: 50% 0 0; transform-origin: 50% 0; transform-style: preserve-3d; transform: rotateX(var(--angle)); }
-.leaf-inside, .leaf-cover { position: absolute; inset: 0; backface-visibility: hidden; overflow: hidden; }
-.leaf-inside { background: var(--sheet); }
-.leaf-inside .newsprint { position: absolute; width: 100%; bottom: 0; }
-.leaf-inside::after,.leaf-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#40382599, #423a2600); opacity: var(--shade); }
+.paper-stage[data-folding] .paper-plane { will-change: transform; }
+.fold-shadow { display: none; }
+.paper-stage[data-folding] .fold-shadow {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  inset: 50% 0 0;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  transform: scaleY(-1);
+  background: linear-gradient(#241c11a8, #31271357 35%, #352a1952);
+  filter: blur(3px);
+  opacity: .52;
+}
+.paper-leaf, .fold-panel { position: absolute; inset: 50% 0 0; transform-style: preserve-3d; }
+.paper-leaf { z-index: 2; }
+.fold-panel { will-change: transform; inset: 0 0 auto; transform-origin: 50% 0; }
+.fold-inside, .fold-outside { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.fold-outside { --flow: to top; transform: rotateX(180deg); }
+.fold-inside .newsprint, .leaf-cover { position: absolute; width: 100%; }
+.fold-inside::after, .fold-outside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  background: linear-gradient(var(--flow, to bottom), rgb(55 42 21 / var(--start)), rgb(55 42 21 / var(--end)));
+}
+.fold-panel:last-child :is(.fold-inside, .fold-outside) { box-shadow: 0 1px #aea58e, 0 3px #e7e1ce, 0 4px 2px #564d3a66; }
 .leaf-cover {
-  transform: rotateX(180deg) translateZ(.5px);
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   padding: 1rem 6%; text-align: center;
+}
+.leaf-cover::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 45%, #6252340e 49.8%, #fffefa75 50.1%, transparent 54%),
+    linear-gradient(0deg, #58452d48, #fffef455 1%, transparent 5%, transparent 92%, #fffdf239);
+}
+.paper-leaf > .leaf-cover { display: none; }
+[data-closed] .paper-leaf > .leaf-cover {
+  display: flex;
+  bottom: 100%; height: 100%;
   box-shadow: 0 2px 0 #c3beaf, 0 4px 0 #ece6d8, 2px 7px 3px #4d463d44, 4px 18px 28px #2d29243a;
 }
 .cover-name { display: block; width: 100%; border-block: 3px double; font-size: clamp(3rem, 7vw, 7rem); }
@@ -158,13 +194,13 @@ body[data-page="home"] {
   .press-columns article, .press-columns article:first-child { padding: 1rem 0; border: 0; }
   .press-columns article + article { border-top: 1px solid #a39b8a; }
   .press-columns h3 { font-size: 1.65rem; }
-  .paper-plane { transform: none; }
+  .paper-plane { --rest: 0deg; }
   .under-sheet { transform: rotate(.35deg); }
   .cover-name { font-size: 14vw; }
 }
 @media print {
   body[data-page="home"] { background: white; --desk-width: 100%; }
-  .desk-bar,.paper-leaf,.under-sheet { display: none; }
+  .desk-bar,.paper-leaf,.under-sheet,.paper-stage[data-folding] .fold-shadow { display: none; }
   .paper-plane { transform: none !important; }
   .paper-stage { height: auto !important; }
   .newsprint { clip-path: none !important; box-shadow: none; background: white; }

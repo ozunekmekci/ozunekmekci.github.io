@@ -1,37 +1,97 @@
 // The readable edition is plain HTML. A temporary copy supplies the moving face.
 const stage = document.querySelector('.paper-stage');
-const sheet = document.getElementById('gazete');
+let sheet = document.getElementById('gazete');
 const plane = stage.querySelector('.paper-plane');
 const leaf = stage.querySelector('.paper-leaf');
-const inside = leaf.querySelector('.leaf-inside');
+const cover = leaf.querySelector('.leaf-cover');
+const shadow = document.createElement('div');
+shadow.className = 'fold-shadow';
+plane.insertBefore(shadow, leaf);
 const toggle = document.querySelector('[data-fold]');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let position = 0;
 let target = 0;
 let frame;
 let sheetHeight = sheet.offsetHeight;
+let panels = [];
+
+// The strips follow the same print on both sides, measured from the crease.
+// Build them only while the sheet is moving. At rest the text is a single layer.
+function prepareFold() {
+  panels = Array.from({ length: 10 }, () => {
+    const panel = document.createElement('div');
+    panel.className = 'fold-panel';
+    for (const [side, source] of [['inside', sheet], ['outside', cover]]) {
+      const face = document.createElement('div');
+      face.className = 'fold-' + side;
+      face.append(visualCopy(source));
+      panel.append(face);
+    }
+    leaf.append(panel);
+    return panel;
+  });
+  sizeFold();
+}
+
+function sizeFold() {
+  const half = sheetHeight / 2;
+  const length = half / panels.length;
+  panels.forEach((panel, i) => {
+    // Slight overlap keeps rounded subpixels from opening a hairline crack.
+    const height = length + (i === panels.length - 1 ? 0 : 2);
+    panel.style.height = height + 'px';
+    panel.firstChild.firstChild.style.bottom = (i * length + height - half) + 'px';
+    panel.lastChild.firstChild.style.height = half + 'px';
+    panel.lastChild.firstChild.style.bottom = -i * length + 'px';
+  });
+}
+
+function bendFold(progress) {
+  const angle = Math.PI * progress;
+  const lift = Math.sin(angle);
+  const length = sheetHeight / (2 * panels.length);
+  let y = 0, z = 0;
+  // The free edge lifts first. As the paper drops, the bend travels outwards
+  // and the last few centimetres trail behind the rest of the sheet.
+  const curl = lift * (1.65 - 2.9 * Math.exp(-((progress / .28) ** 2)));
+  const shade = u => .31 * (1 - Math.abs(Math.cos(angle + curl * (.5 - u))));
+  panels.forEach((panel, i) => {
+    const u = (i + .5) / panels.length;
+    const tilt = angle + curl * (.5 - u);
+    panel.style.transform = `translate3d(0,${y}px,${z}px) rotateX(${tilt}rad)`;
+    const a = shade(i / panels.length);
+    const b = shade((i + 1) / panels.length);
+    panel.style.setProperty('--start', a);
+    panel.style.setProperty('--end', b);
+    y += length * Math.cos(tilt);
+    z += length * Math.sin(tilt);
+  });
+  // The penumbra widens as the edge lifts away from the desk.
+  shadow.style.transform = `translateX(${z * .055}px) scaleY(${(y + z * .18) * 2 / sheetHeight})`;
+  shadow.style.filter = `blur(${Math.round(3 + z * .045)}px)`;
+  shadow.style.opacity = .52 + lift * .38;
+}
 
 function draw(progress) {
   position = progress;
-  stage.style.height = progress ? `${sheetHeight * (1 - progress * .5)}px` : '';
-  plane.style.transform = progress ? `rotate(${-.36 - 2 * progress}deg) scale(${1 - .13 * progress})` : '';
-  plane.style.transformOrigin = '50% 0';
-  leaf.style.setProperty('--angle', `${180 * progress}deg`);
-  leaf.style.setProperty('--shade', Math.sin(progress * Math.PI).toFixed(3));
+  const moving = progress > 0 && progress < 1;
+  const scale = 1 - .12 * progress - .065 * Math.sin(Math.PI * progress);
+  stage.style.height = progress ? `${sheetHeight * (1 - progress * .5) * scale}px` : '';
+  plane.style.transform = progress ? `rotate(calc(var(--rest) - ${1.65 * progress}deg)) scale(${scale})` : '';
   stage.toggleAttribute('data-folding', progress > 0);
   stage.toggleAttribute('data-closed', progress === 1);
   leaf.hidden = progress === 0;
   sheet.inert = progress > 0;
   if (progress) sheet.setAttribute('aria-hidden', 'true');
   else sheet.removeAttribute('aria-hidden');
-  if (!progress) inside.replaceChildren();
-}
-
-function prepare() {
-  if (inside.firstChild) return;
-  const copy = visualCopy(sheet);
-  copy.classList.add('print-copy');
-  inside.append(copy);
+  if (moving) {
+    if (!panels.length) prepareFold();
+    bendFold(progress);
+  } else if (panels.length) {
+    leaf.replaceChildren(cover);
+    panels = [];
+    shadow.removeAttribute('style');
+  }
 }
 
 function turn(closed, immediate = false) {
@@ -39,13 +99,12 @@ function turn(closed, immediate = false) {
   target = Number(closed);
   toggle.textContent = closed ? 'Gazeteyi aç' : 'Gazeteyi katla';
   toggle.setAttribute('aria-expanded', String(!closed));
-  if (closed || position) prepare();
   if (reduced.matches || immediate || position === target) return draw(target);
   const start = position;
   const since = performance.now();
-  const duration = 1120 * Math.abs(target - start);
+  const duration = 1320 * Math.abs(target - start);
   function tick(now) {
-    const t = Math.min(1, (now - since) / duration);
+    const t = Math.max(0, Math.min(1, (now - since) / duration));
     const easing = (1 - Math.cos(t * Math.PI)) / 2;
     draw(t === 1 ? target : start + (target - start) * easing);
     if (t < 1) frame = requestAnimationFrame(tick);
@@ -57,10 +116,12 @@ toggle.hidden = false;
 toggle.addEventListener('click', () => turn(!target));
 stage.addEventListener('click', () => { if (target) turn(false); });
 reduced.addEventListener('change', () => turn(target, true));
-new ResizeObserver(() => {
+const sizeObserver = new ResizeObserver(() => {
   sheetHeight = sheet.offsetHeight;
+  if (panels.length) sizeFold();
   if (position) draw(position);
-}).observe(sheet);
+});
+sizeObserver.observe(sheet);
 
 // Open on the first visit in a tab. Returning readers keep their place.
 let firstVisit = stage.dataset.folio === '1' && !location.hash;
@@ -73,25 +134,50 @@ if (firstVisit && !reduced.matches) {
   frame = requestAnimationFrame(() => turn(false));
 }
 
-// Turn a real printed face over the destination sheet before following its link.
-const turnLinks = [...stage.querySelectorAll('[data-turn]')];
-const destination = turnLinks[0]?.href;
-let incoming;
-const forward = stage.dataset.folio === '1';
+// Each URL works on its own. The other face ships in an inert template so
+// even the first turn works offline, including when entering on page two.
+const facing = stage.querySelector('template[data-facing-title]');
 const grip = stage.querySelector('[data-grip]');
+const deskLink = document.querySelector('.desk-bar > a');
+const archive = document.querySelector('.press-archive');
+const description = document.querySelector('meta[name="description"]');
+let forward = stage.dataset.folio === '1';
 let activeTurn;
 let gesture;
 let suppressClick = false;
 
-function fetchFacingPage() {
-  incoming ??= fetch(destination, { signal: AbortSignal.timeout(2500) })
-    .then(async response => {
-      if (!response.ok) return null;
-      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-      return page.getElementById('gazete');
-    }).catch(() => null);
-  return incoming;
+function showFacingPage(push) {
+  turn(false, true);
+  if (push) history.pushState(null, '', grip.href);
+  const next = facing.content.firstElementChild;
+  sizeObserver.unobserve(sheet);
+  sheet.replaceWith(next);
+  facing.content.append(sheet);
+  sheet = next;
+  forward = !forward;
+  stage.dataset.folio = forward ? '1' : '2';
+  [document.title, facing.dataset.facingTitle] = [facing.dataset.facingTitle, document.title];
+  [description.content, facing.dataset.description] = [facing.dataset.description, description.content];
+  grip.href = sheet.querySelector('[data-turn]').href;
+  grip.title = forward ? 'İkinci sayfa için sola sürükle' : 'Birinci sayfa için sağa sürükle';
+  if (forward) deskLink.setAttribute('aria-current', 'page');
+  else deskLink.removeAttribute('aria-current');
+  if (archive) archive.hidden = !forward;
+  sheetHeight = sheet.offsetHeight;
+  sizeObserver.observe(sheet);
+  if (push) {
+    sheet.querySelector('h1').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' });
+  }
 }
+
+window.addEventListener('popstate', () => {
+  if (!facing) return;
+  release(false);
+  resetTurn();
+  const front = location.pathname.replace(/index\.html$/, '') === deskLink.pathname;
+  if (front !== forward) showFacingPage(false);
+});
 
 function visualCopy(source) {
   const copy = source.cloneNode(true);
@@ -107,15 +193,15 @@ function visualCopy(source) {
 // Project a quarter cylinder onto the desk, then continue along its tangent.
 const arc = Math.PI / 2;
 const bands = [0, arc / 3, 2 * arc / 3, arc];
-const direction = forward ? 1 : -1;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 function paint(state, progress) {
   state.progress = progress;
   if (!state.leaf) return;
   const { width, height, gripY, dragY, leaf } = state;
+  const direction = forward ? 1 : -1;
   const travel = progress * width;
-  // Carry the lifted sheet off the desk before the browser changes pages.
+  // Carry the lifted sheet off the desk before exposing the live links.
   const exit = Math.max(0, 2 * progress - 1) ** 2 * (state.margin + 8);
   // Pick up a corner first. Let the trailing corner catch up as the sheet lands.
   const bias = 1 - 2 * gripY / height;
@@ -162,42 +248,41 @@ function startTurn(gripY, dragged = false) {
   };
   activeTurn = state;
   toggle.disabled = true;
-  state.ready = fetchFacingPage().then(next => {
-    if (activeTurn !== state || !next || reduced.matches) return;
-    turn(false, true);
-    stage.style.setProperty('--desk-margin', `${state.margin}px`);
-    state.beneath = document.createElement('div');
-    state.beneath.className = 'turn-under';
-    state.beneath.append(visualCopy(next));
-    plane.append(state.beneath);
-    const moving = document.createElement('div');
-    moving.className = 'turning-leaf';
-    moving.inert = true;
-    moving.setAttribute('aria-hidden', 'true');
-    const span = `${state.width + state.height}px`;
-    state.beneath.style.setProperty('--span', span);
-    moving.style.setProperty('--span', span);
-    moving.style.setProperty('--width', `${state.width}px`);
-    moving.style.setProperty('--height', `${state.height}px`);
-    state.strips = bands.map(() => {
-      const strip = document.createElement('div');
-      strip.className = 'turn-strip';
-      strip.append(visualCopy(sheet));
-      const band = document.createElement('div');
-      band.className = 'turn-band';
-      band.append(strip);
-      moving.append(band);
-      return strip;
-    });
-    state.window = document.createElement('div');
-    state.window.className = 'turn-window';
-    state.window.append(moving);
-    plane.append(state.window);
-    state.leaf = moving;
-    stage.dataset.turning = forward ? 'forward' : 'back';
-    stage.setAttribute('aria-busy', 'true');
-    paint(state, state.progress);
+  if (reduced.matches) return state;
+  const next = facing.content.firstElementChild;
+  turn(false, true);
+  stage.style.setProperty('--desk-margin', `${state.margin}px`);
+  state.beneath = document.createElement('div');
+  state.beneath.className = 'turn-under';
+  state.beneath.append(visualCopy(next));
+  plane.append(state.beneath);
+  const moving = document.createElement('div');
+  moving.className = 'turning-leaf';
+  moving.inert = true;
+  moving.setAttribute('aria-hidden', 'true');
+  const span = `${state.width + state.height}px`;
+  state.beneath.style.setProperty('--span', span);
+  moving.style.setProperty('--span', span);
+  moving.style.setProperty('--width', `${state.width}px`);
+  moving.style.setProperty('--height', `${state.height}px`);
+  state.strips = bands.map(() => {
+    const strip = document.createElement('div');
+    strip.className = 'turn-strip';
+    strip.append(visualCopy(sheet));
+    const band = document.createElement('div');
+    band.className = 'turn-band';
+    band.append(strip);
+    moving.append(band);
+    return strip;
   });
+  state.window = document.createElement('div');
+  state.window.className = 'turn-window';
+  state.window.append(moving);
+  plane.append(state.window);
+  state.leaf = moving;
+  stage.dataset.turning = forward ? 'forward' : 'back';
+  stage.setAttribute('aria-busy', 'true');
+  paint(state, state.progress);
   return state;
 }
 
@@ -215,12 +300,12 @@ function resetTurn() {
   stage.removeAttribute('data-dragging');
 }
 
-async function settle(state, complete) {
+function settle(state, complete) {
   state.complete = complete;
-  if (!complete && !state.leaf) return resetTurn();
-  await state.ready;
-  if (activeTurn !== state) return;
-  const stop = () => complete ? location.assign(destination) : resetTurn();
+  const stop = () => {
+    resetTurn();
+    if (complete) showFacingPage(true);
+  };
   if (!state.leaf || reduced.matches) return stop();
   const start = state.progress;
   const end = Number(complete);
@@ -243,22 +328,26 @@ async function settle(state, complete) {
 }
 
 function changePage(event) {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || reduced.matches) return;
+  const link = event.target.closest('[data-turn], .desk-bar > a');
+  if (!link || !facing || event.defaultPrevented || event.button !== 0 ||
+      event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   if (activeTurn) return;
-  const lower = event.currentTarget.closest('.paper-foot') ||
-    (event.currentTarget === grip && event.clientY > stage.getBoundingClientRect().top + sheetHeight / 2);
+  if (link === deskLink && forward) {
+    turn(false);
+    window.scrollTo({ top: 0, behavior: reduced.matches ? 'instant' : 'smooth' });
+    return;
+  }
+  const lower = link.closest('.paper-foot') ||
+    (link === grip && event.clientY > stage.getBoundingClientRect().top + sheetHeight / 2);
   settle(startTurn(lower ? sheetHeight : 0), true);
 }
 
-for (const link of turnLinks) {
-  link.draggable = false;
-  link.addEventListener('pointerenter', fetchFacingPage, { once: true });
-  link.addEventListener('focus', fetchFacingPage, { once: true });
-  link.addEventListener('click', changePage);
+if (grip && facing) {
+  grip.hidden = false;
+  stage.addEventListener('click', changePage);
+  deskLink.addEventListener('click', changePage);
 }
-
-if (grip) grip.hidden = false;
 stage.addEventListener('pointerdown', event => {
   suppressClick = false;
   if (!grip || gesture || activeTurn || position || !event.isPrimary || event.button !== 0 ||
@@ -268,13 +357,12 @@ stage.addEventListener('pointerdown', event => {
   if (!handle && (event.pointerType !== 'mouse' || !event.target.matches('.newsprint, .lead-photo img, .inside-aside img'))) return;
   const gripY = clamp(event.clientY - stage.getBoundingClientRect().top, 0, sheetHeight);
   gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, gripY };
-  fetchFacingPage();
 });
 stage.addEventListener('dragstart', event => { if (gesture) event.preventDefault(); });
 
 window.addEventListener('pointermove', event => {
   if (gesture?.id !== event.pointerId) return;
-  const dx = (gesture.x - event.clientX) * direction;
+  const dx = (gesture.x - event.clientX) * (forward ? 1 : -1);
   if (!gesture.state) {
     if (Math.abs(event.clientY - gesture.y) > Math.max(8, Math.abs(dx))) { gesture = null; return; }
     if (dx < 6) return;
@@ -318,7 +406,7 @@ function interruptTurn() {
   const complete = activeTurn.complete;
   release(false);
   resetTurn();
-  if (complete) location.assign(destination);
+  if (complete) showFacingPage(true);
 }
 window.addEventListener('resize', () => {
   if (activeTurn && (sheet.offsetWidth !== activeTurn.width || sheet.offsetHeight !== activeTurn.height)) interruptTurn();
